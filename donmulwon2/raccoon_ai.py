@@ -85,7 +85,8 @@ def generate_market_note(market_facts: dict) -> tuple[str, str]:
         body = json.dumps({
             "model": model_id,
             "temperature": 0.65,
-            "max_tokens": 180,
+            "max_tokens": 512,
+            "reasoning": {"effort": "low"},
             "messages": [{"role": "user", "content": prompt}],
         }).encode("utf-8")
         request = Request(
@@ -114,9 +115,25 @@ def generate_market_note(market_facts: dict) -> tuple[str, str]:
     except (URLError, TimeoutError, json.JSONDecodeError) as exc:
         raise RuntimeError(f"OpenRouter 연결/응답 오류: {exc}") from exc
     choices = payload.get("choices") or []
-    content = (choices[0].get("message") or {}).get("content") if choices else None
+    message = (choices[0].get("message") or {}) if choices else {}
+    content = message.get("content")
+
+    # Some OpenRouter providers return content as typed text blocks rather than
+    # a plain string. Normalize both response shapes.
+    if isinstance(content, list):
+        content = " ".join(
+            item.get("text", "") if isinstance(item, dict) else str(item)
+            for item in content
+        ).strip()
     if not isinstance(content, str) or not content.strip():
-        raise RuntimeError("OpenRouter 응답에 생성된 조언이 없습니다.")
+        # Preserve a useful diagnostic instead of hiding provider-side finish reasons.
+        finish_reason = choices[0].get("finish_reason") if choices else None
+        message_keys = sorted(message.keys()) if isinstance(message, dict) else []
+        detail = payload.get("error") or payload.get("message") or "empty message content"
+        raise RuntimeError(
+            "OpenRouter가 텍스트를 반환하지 않았습니다. "
+            f"finish_reason={finish_reason}, message_fields={message_keys}, detail={str(detail)[:240]}"
+        )
     note = " ".join(content.strip().replace('"', "").split())
     if not note.endswith("너굴"):
         note = note.rstrip(" .!。") + " 너굴"
