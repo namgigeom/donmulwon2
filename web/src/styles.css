@@ -336,8 +336,8 @@ button { color: inherit; }
 .volume-bar.up { fill: rgba(239,98,105,.72); }.volume-bar.down { fill: rgba(77,156,232,.72); }
 .macd-positive { fill: rgba(239,98,105,.72); }.macd-negative { fill: rgba(77,156,232,.72); }
 .macd-line { stroke: #f0c36c; }.signal-line { stroke: #6db8ef; }
-.rsi10-line { stroke: #ffd477; stroke-width: 1.05; opacity: .98; }.rsi14-line { stroke: #c9a8ff; stroke-width: 1.05; opacity: .98; }
-.legend-rsi10, .legend-macd { color: #f0c36c; }.legend-rsi14, .legend-signal { color: #6db8ef; }
+.rsi21-line { stroke: #ffd477; stroke-width: 1.05; opacity: .98; }.rsi14-line { stroke: #c9a8ff; stroke-width: 1.05; opacity: .98; }
+.legend-rsi21, .legend-macd { color: #f0c36c; }.legend-rsi14, .legend-signal { color: #6db8ef; }
 .chart-date-axis { display: flex; justify-content: space-between; padding: 2px 5px 6px; color: #829489; font: 9px var(--mono); }
 .indicator-legend { justify-content: flex-end; padding-top: 5px; }
 @media (max-width: 780px) {
