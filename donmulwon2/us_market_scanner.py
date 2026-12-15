@@ -205,7 +205,7 @@ def scan_us_market(progress=None, limit: int | None = None) -> dict:
                         "trading_value_usd": trading_value_usd,
                         "avg20_trading_value": avg20_usd * fx if avg20_usd is not None else None,
                         "ma10": _number(last.get("MA10")), "ma240": ma240,
-                        "rsi10": _number(last.get("RSI10")), "rsi14": _number(last.get("RSI14")),
+                        "rsi21": _number(last.get("RSI21")), "rsi14": _number(last.get("RSI14")),
                         "volume_ratio": volume / _number(last.get("VOLUME_MA10")) if _number(last.get("VOLUME_MA10")) else None,
                         "atr14": _number(last.get("ATR14")), "support20": _number(last.get("LOW20")),
                         "resistance20": _number(last.get("HIGH20")),
@@ -262,7 +262,7 @@ def analyze_us_ticker(ticker: str) -> dict:
         output = []
         for index, row in data.tail(130).iterrows():
             item = {"date": index.strftime("%Y-%m-%d")}
-            for key in ("시가", "고가", "저가", "종가", "거래량", "MA10", "MA20", "MA60", "MA240", "BB_UPPER", "BB_MIDDLE", "BB_LOWER", "MACD", "MACD_SIGNAL", "MACD_HIST", "RSI10", "RSI14"):
+            for key in ("시가", "고가", "저가", "종가", "거래량", "MA10", "MA20", "MA60", "MA240", "BB_UPPER", "BB_MIDDLE", "BB_LOWER", "MACD", "MACD_SIGNAL", "MACD_HIST", "RSI21", "RSI14"):
                 value = _number(row.get(key))
                 item[key] = value
             output.append(item)
@@ -298,7 +298,7 @@ def analyze_us_ticker(ticker: str) -> dict:
             "trading_value": trading_value_usd * fx if trading_value_usd is not None else None,
             "trading_value_usd": trading_value_usd, "ma10": _number(last.get("MA10")),
             "ma20": _number(last.get("MA20")), "ma60": _number(last.get("MA60")),
-            "ma240": _number(last.get("MA240")), "rsi10": _number(last.get("RSI10")),
+            "ma240": _number(last.get("MA240")), "rsi21": _number(last.get("RSI21")),
             "rsi14": _number(last.get("RSI14")), "macd": _number(last.get("MACD")),
             "macd_signal": _number(last.get("MACD_SIGNAL")), "macd_hist": _number(last.get("MACD_HIST")),
             "volume_ratio": volume / _number(last.get("VOLUME_MA10")) if volume and _number(last.get("VOLUME_MA10")) else None,
