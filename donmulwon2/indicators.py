@@ -170,7 +170,7 @@ def latest_signal(frame: pd.DataFrame) -> dict:
         "checks": checks,
         "matched": all(checks.values()),
         "timing": signal_timing,
-        "rsi10": float(cur["RSI21"]),
+        "rsi21": float(cur["RSI21"]),
         "rsi14": float(cur["RSI14"]),
         "macd": float(cur["MACD"]),
         "macd_signal": float(cur["MACD_SIGNAL"]),
