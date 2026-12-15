@@ -271,7 +271,7 @@ function PriceChart({ bars, period }: { bars: Candle[]; period: "daily" | "weekl
       {rows.map((bar,i)=>{const volume=numeric(bar["거래량"])??0, up=(numeric(bar["종가"])??0)>=(numeric(bar["시가"])??0), h=volume/volumeMax*60;return <rect key={bar.date} x={xAt(i)-candleWidth/2} y={70-h} width={candleWidth} height={h} className={up?"volume-bar up":"volume-bar down"}/>;})}
     </svg>
 
-    <div className="chart-panel-title subchart-title"><b>MACD (5, 10, 9)</b><span>MACD · Signal · Histogram</span></div>
+    <div className="chart-panel-title subchart-title"><b>MACD (5, 26, 9)</b><span>MACD · Signal · Histogram</span></div>
     <svg className="technical-svg indicator-svg" viewBox={`0 0 ${width} 120`} preserveAspectRatio="none" role="img" aria-label="MACD 보조지표">
       <line x1={left} x2={width-right} y1={75} y2={75} className="zero-line"/>
       {rows.map((bar,i)=>{const v=numeric(bar.MACD_HIST)??0, y=macdY(v), zero=macdY(0);return <rect key={bar.date} x={xAt(i)-candleWidth/2} y={Math.min(y,zero)} width={candleWidth} height={Math.max(1,Math.abs(zero-y))} className={v>=0?"macd-positive":"macd-negative"}/>;})}
@@ -279,7 +279,7 @@ function PriceChart({ bars, period }: { bars: Candle[]; period: "daily" | "weekl
       <path d={linePath("MACD_SIGNAL",macdY)} className="indicator-line signal-line"/>
     </svg>
 
-    <div className="chart-panel-title subchart-title"><b>RSI (10 / 14)</b><span>과매수 70 · 과매도 30</span></div>
+    <div className="chart-panel-title subchart-title"><b>RSI (21 / 14)</b><span>과매수 70 · 과매도 30</span></div>
     <svg className="technical-svg indicator-svg rsi-svg" viewBox={`0 0 ${width} 112`} preserveAspectRatio="none" role="img" aria-label="RSI 보조지표">
       {[30,50,70].map(v=><g key={v}><line x1={left} x2={width-right} y1={rsiY(v)} y2={rsiY(v)} className={v===50?"zero-line":"threshold-line"}/><text x={left-8} y={rsiY(v)+3} textAnchor="end" className="axis-label">{v}</text></g>)}
       <path d={linePath("RSI14",rsiY)} className="indicator-line rsi14-line"/>
