@@ -57,11 +57,11 @@ type Candle = {
   MA10?: number | null; MA20?: number | null; MA60?: number | null; MA240?: number | null;
   BB_UPPER?: number | null; BB_MIDDLE?: number | null; BB_LOWER?: number | null;
   MACD?: number | null; MACD_SIGNAL?: number | null; MACD_HIST?: number | null;
-  RSI10?: number | null; RSI14?: number | null;
+  RSI21?: number | null; RSI14?: number | null;
 };
 type CompanyProfile = { available:boolean; source?:string; symbol?:string; currency?:string; sector?:string; industry?:string; country?:string; website?:string; employees?:number|null; market_cap?:number|null; summary?:string; annual?:{period?:string;revenue?:number|null;operating_income?:number|null;net_income?:number|null;revenue_growth_pct?:number|null}|null; quarterly?:{period?:string;revenue?:number|null;operating_income?:number|null;net_income?:number|null}|null; outlook?:{rating?:string|null;target_mean_price?:number|null;target_upside_pct?:number|null;analyst_count?:number|null}|null; message?:string };
-type StockAnalysis = { ticker: string; name: string; trading_date: string; currency?: "USD" | "KRW"; company?:CompanyProfile; signal?:{ready?:boolean;matched?:boolean;checks?:Record<string,boolean>;reason?:string}; discovery?:{ready?:boolean;matched?:boolean;checks?:Record<string,boolean>;reason?:string}; weekly?:{ready?:boolean;grade?:string;grade_score?:number;grade_reason?:string;trend?:string;close?:number;ma10?:number}; latest?:{close?:number;change_pct?:number;trading_value?:number;trading_value_usd?:number;ma10?:number;ma20?:number;ma60?:number;ma240?:number;rsi10?:number;rsi14?:number;macd?:number;macd_signal?:number;volume_ratio?:number;atr14?:number;support20?:number;resistance20?:number;drawdown52w_pct?:number;trade_plan?:{ready?:boolean;entry_low?:number;entry_high?:number;stop_loss?:number;target_1?:number;target_2?:number;reward_risk_1?:number;reward_risk_2?:number;warning?:string}}; ohlcv?: Candle[]; weekly_ohlcv?: Candle[] };
-type ScanMatch = { ticker:string; name:string; trading_date:string; scan_score?:number; scan_score_penalty?:number; scan_status?:"normal"|"ma240_below"|"ma240_unavailable"; scan_status_reason?:string; signal?:{checks?:Record<string,boolean>;timing?:"same_day"|"next_day_confirmed"|null;rsi10?:number;rsi14?:number;macd?:number;macd_signal?:number;close?:number;ma10?:number;volume_ratio?:number}; weekly?:{ready?:boolean;trend?:string;grade?:"A"|"B"|"C";grade_score?:number;grade_reason?:string}; latest?:{close?:number;change_pct?:number;trading_value?:number;avg20_trading_value?:number;trading_value_usd?:number;volume_ratio?:number;ma240?:number|null;ma10?:number|null;support20?:number|null;resistance20?:number|null;atr14?:number|null;trade_plan?:{ready?:boolean;entry_low?:number;entry_high?:number;stop_loss?:number;target_1?:number;target_2?:number;warning?:string}}; };
+type StockAnalysis = { ticker: string; name: string; trading_date: string; currency?: "USD" | "KRW"; company?:CompanyProfile; signal?:{ready?:boolean;matched?:boolean;checks?:Record<string,boolean>;reason?:string}; discovery?:{ready?:boolean;matched?:boolean;checks?:Record<string,boolean>;reason?:string}; weekly?:{ready?:boolean;grade?:string;grade_score?:number;grade_reason?:string;trend?:string;close?:number;ma10?:number}; latest?:{close?:number;change_pct?:number;trading_value?:number;trading_value_usd?:number;ma10?:number;ma20?:number;ma60?:number;ma240?:number;rsi21?:number;rsi14?:number;macd?:number;macd_signal?:number;volume_ratio?:number;atr14?:number;support20?:number;resistance20?:number;drawdown52w_pct?:number;trade_plan?:{ready?:boolean;entry_low?:number;entry_high?:number;stop_loss?:number;target_1?:number;target_2?:number;reward_risk_1?:number;reward_risk_2?:number;warning?:string}}; ohlcv?: Candle[]; weekly_ohlcv?: Candle[] };
+type ScanMatch = { ticker:string; name:string; trading_date:string; scan_score?:number; scan_score_penalty?:number; scan_status?:"normal"|"ma240_below"|"ma240_unavailable"; scan_status_reason?:string; signal?:{checks?:Record<string,boolean>;timing?:"same_day"|"next_day_confirmed"|null;rsi21?:number;rsi14?:number;macd?:number;macd_signal?:number;close?:number;ma10?:number;volume_ratio?:number}; weekly?:{ready?:boolean;trend?:string;grade?:"A"|"B"|"C";grade_score?:number;grade_reason?:string}; latest?:{close?:number;change_pct?:number;trading_value?:number;avg20_trading_value?:number;trading_value_usd?:number;volume_ratio?:number;ma240?:number|null;ma10?:number|null;support20?:number|null;resistance20?:number|null;atr14?:number|null;trade_plan?:{ready?:boolean;entry_low?:number;entry_high?:number;stop_loss?:number;target_1?:number;target_2?:number;warning?:string}}; };
 type ScanResult = { market:string; date:string; scanned:number; usdkrw?:number; daily_trading_value_min_krw?:number; avg20_trading_value_min_krw?:number; stage_counts?:{rsi:number;macd:number;ma10:number;trading_value:number;weekly_ma10:number}; matches:ScanMatch[]; grade_counts?:Record<"A"|"B"|"C",number>; error_count:number; errors?:{ticker:string;error:string}[]; data_insufficient_count?:number; data_insufficient?:{ticker:string;reason:string}[]; };
 type ScanJob = { job_id:string; market:string; status:"running"|"completed"|"failed"; progress:number; total:number; current_ticker?:string|null; result?:ScanResult; error?:string; };
 
@@ -283,10 +283,10 @@ function PriceChart({ bars, period }: { bars: Candle[]; period: "daily" | "weekl
     <svg className="technical-svg indicator-svg rsi-svg" viewBox={`0 0 ${width} 112`} preserveAspectRatio="none" role="img" aria-label="RSI 보조지표">
       {[30,50,70].map(v=><g key={v}><line x1={left} x2={width-right} y1={rsiY(v)} y2={rsiY(v)} className={v===50?"zero-line":"threshold-line"}/><text x={left-8} y={rsiY(v)+3} textAnchor="end" className="axis-label">{v}</text></g>)}
       <path d={linePath("RSI14",rsiY)} className="indicator-line rsi14-line"/>
-      <path d={linePath("RSI10",rsiY)} className="indicator-line rsi10-line"/>
+      <path d={linePath("RSI21",rsiY)} className="indicator-line rsi21-line"/>
     </svg>
     <div className="chart-date-axis"><span>{dateLabel(rows[0].date)}</span><span>{dateLabel(rows[rows.length-1].date)}</span></div>
-    <div className="indicator-legend"><span className="legend-rsi10">RSI10</span><span className="legend-rsi14">RSI14</span><span className="legend-macd">MACD</span><span className="legend-signal">Signal</span></div>
+    <div className="indicator-legend"><span className="legend-rsi21">RSI21</span><span className="legend-rsi14">RSI14</span><span className="legend-macd">MACD</span><span className="legend-signal">Signal</span></div>
   </div>;
 }
 type WeatherSnapshot = {
@@ -856,8 +856,8 @@ function App() {
                 <div><span className="section-kicker">CORE STRATEGY</span><h2>종목 발굴 조건</h2></div>
                 <ShieldCheck size={18} />
               </div>
-              <div className="signal-row"><span className="signal-index">01</span><span><b>RSI 골든크로스</b><small>RSI(10) ↑ RSI(14) · 동반 상승</small></span><span className="signal-pending">대기</span></div>
-              <div className="signal-row"><span className="signal-index">02</span><span><b>MACD 골든크로스</b><small>MACD(5/10/9) · 상승 확인</small></span><span className="signal-pending">대기</span></div>
+              <div className="signal-row"><span className="signal-index">01</span><span><b>RSI 골든크로스</b><small>RSI(21) ↑ RSI(14) · 동반 상승</small></span><span className="signal-pending">대기</span></div>
+              <div className="signal-row"><span className="signal-index">02</span><span><b>MACD 골든크로스</b><small>MACD(5/26/9) · 상승 확인</small></span><span className="signal-pending">대기</span></div>
               <div className="signal-row"><span className="signal-index">03</span><span><b>MA10 상향 돌파</b><small>종가 기준 돌파 확인</small></span><span className="signal-pending">대기</span></div>
               <div className="signal-row"><span className="signal-index">04</span><span><b>당일 거래대금</b><small>5,000,000원 이상</small></span><span className="signal-pending">필수</span></div>
               <div className="signal-row"><span className="signal-index">05</span><span><b>주봉 종가가 주봉 MA10 위</b><small>완료된 주봉 기준 상승 추세 확인</small></span><span className="signal-pending">필수</span></div>
@@ -937,7 +937,7 @@ function App() {
                         <td><span className={`grade-badge grade-${(item.weekly?.grade ?? "C").toLowerCase()}`}>{item.weekly?.grade ?? "C"}</span><small>{item.scan_score ?? item.weekly?.grade_score ?? 0}점</small>{(item.scan_score_penalty ?? 0) > 0 && <small>-{item.scan_score_penalty}점</small>}</td>
                         <td><b>{item.name}</b><small>{item.ticker}</small><small>{item.signal?.timing === "same_day" ? "당일 골든크로스" : item.signal?.timing === "next_day_confirmed" ? "다음 날 추세 확인" : "신호 유형 확인 불가"}</small></td>
                         <td>{item.latest?.close?.toLocaleString("ko-KR") ?? "—"}{scanResult.market === "US" ? " USD" : "원"}</td>
-                        <td>{item.signal?.rsi10?.toFixed(1) ?? "—"} / {item.signal?.rsi14?.toFixed(1) ?? "—"}</td>
+                        <td>{item.signal?.rsi21?.toFixed(1) ?? "—"} / {item.signal?.rsi14?.toFixed(1) ?? "—"}</td>
                         <td>{typeof item.latest?.volume_ratio === "number" ? item.latest.volume_ratio.toFixed(2) + "x" : "—"}</td>
                         <td>{typeof item.latest?.trading_value === "number" ? <>{Math.round(item.latest.trading_value).toLocaleString("ko-KR")}원 환산{typeof item.latest.avg20_trading_value === "number" && <small>20일 평균 {Math.round(item.latest.avg20_trading_value).toLocaleString("ko-KR")}원</small>}</> : "자료 없음"}</td>
                         <td title={item.weekly?.grade_reason}>{item.weekly?.ready ? item.weekly.trend : "데이터 부족"}</td>
@@ -967,8 +967,8 @@ function App() {
                   <div className="stock-plan-heading"><b>{stockAnalysis.name} · 매매 기준 점검</b><span>{stockAnalysis.trading_date}</span></div>
                   <div className="stock-checks">
                     {[
-                      ["RSI(10) 골든크로스 · 동반 상승", "rsi_cross_and_rising"],
-                      ["MACD(5/10/9) 골든크로스 · 상승", "macd_cross_and_rising"],
+                      ["RSI(21) 골든크로스 · 동반 상승", "rsi_cross_and_rising"],
+                      ["MACD(5/26/9) 골든크로스 · 상승", "macd_cross_and_rising"],
                       ["종가 MA10 상향 돌파", "ma10_breakout"],
                       ["당일 거래대금 500만원 이상", "trading_value_min"],
                       ["완료 주봉 종가 MA10 상회", "weekly_close_above_ma10"],
@@ -1143,8 +1143,8 @@ function App() {
                 <div className="stock-detail-grid">
                   <section className="stock-detail-card"><div className="section-heading compact"><div><span className="section-kicker">ENTRY CONDITIONS</span><h2>종목 발굴조건</h2></div><ShieldCheck size={18}/></div>
                     {[
-                      ["RSI(10) > RSI(14) 골든크로스 · 동반 상승","rsi_cross_and_rising"],
-                      ["MACD(5/10/9) 시그널 골든크로스 · 상승 확인","macd_cross_and_rising"],
+                      ["RSI(21) > RSI(14) 골든크로스 · 동반 상승","rsi_cross_and_rising"],
+                      ["MACD(5/26/9) 시그널 골든크로스 · 상승 확인","macd_cross_and_rising"],
                       ["종가 MA10 상향 돌파","ma10_breakout"],
                       ["당일 거래대금 5,000,000원 이상","trading_value_min"],
                       ["완료된 주봉 종가가 주봉 MA10 위","weekly_close_above_ma10"],
@@ -1171,7 +1171,7 @@ function App() {
                     <div className="stock-metric-grid">
                       <div><small>MA10 / MA240</small><b>{stockAnalysis.latest?.ma10?.toLocaleString("ko-KR") ?? "—"} / {stockAnalysis.latest?.ma240?.toLocaleString("ko-KR") ?? "—"}</b></div>
                       <div><small>MA60 / MA240</small><b>{stockAnalysis.latest?.ma60?.toLocaleString("ko-KR") ?? "—"} / {stockAnalysis.latest?.ma240?.toLocaleString("ko-KR") ?? "—"}</b></div>
-                      <div><small>RSI10 / RSI14</small><b>{stockAnalysis.latest?.rsi10?.toFixed(1) ?? "—"} / {stockAnalysis.latest?.rsi14?.toFixed(1) ?? "—"}</b></div>
+                      <div><small>RSI21 / RSI14</small><b>{stockAnalysis.latest?.rsi21?.toFixed(1) ?? "—"} / {stockAnalysis.latest?.rsi14?.toFixed(1) ?? "—"}</b></div>
                       <div><small>MACD / Signal</small><b>{stockAnalysis.latest?.macd?.toFixed(2) ?? "—"} / {stockAnalysis.latest?.macd_signal?.toFixed(2) ?? "—"}</b></div>
                       <div><small>거래량 / 10일 평균</small><b>{stockAnalysis.latest?.volume_ratio?.toFixed(2) ?? "—"}x</b></div>
                       <div><small>ATR14</small><b>{stockAnalysis.latest?.atr14?.toFixed(2) ?? "—"}</b></div>
