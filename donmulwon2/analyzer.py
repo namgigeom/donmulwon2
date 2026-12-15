@@ -116,7 +116,7 @@ class DonmulwonAnalyzer:
                 "ma60": _number(last.get("MA60")),
                 "ma120": _number(last.get("MA120")),
                 "ma240": _number(last.get("MA240")),
-                "rsi10": _number(last.get("RSI10")),
+                "rsi21": _number(last.get("RSI21")),
                 "rsi14": _number(last.get("RSI14")),
                 "macd": _number(last.get("MACD")),
                 "macd_signal": _number(last.get("MACD_SIGNAL")),
@@ -326,9 +326,9 @@ def _weekly_summary(frame: pd.DataFrame) -> dict:
 
     close, ma10, ma20 = value("종가"), value("MA10"), value("MA20")
     prev_ma10, prev_ma20 = previous_value("MA10"), previous_value("MA20")
-    rsi10, rsi14 = value("RSI10"), value("RSI14")
+    rsi21, rsi14 = value("RSI21"), value("RSI14")
     macd, macd_signal = value("MACD"), value("MACD_SIGNAL")
-    if any(item is None for item in (close, ma10, ma20, rsi10, rsi14, macd, macd_signal)):
+    if any(item is None for item in (close, ma10, ma20, rsi21, rsi14, macd, macd_signal)):
         return {
             "ready": False,
             "reason": "주봉 지표 계산을 위한 완료된 주간 데이터가 더 필요합니다.",
@@ -342,7 +342,7 @@ def _weekly_summary(frame: pd.DataFrame) -> dict:
     ma10_rising = prev_ma10 is not None and ma10 > prev_ma10
     ma20_rising = prev_ma20 is not None and ma20 > prev_ma20
     macd_bullish = macd > macd_signal
-    rsi_bullish = rsi10 > rsi14
+    rsi_bullish = rsi21 > rsi14
 
     # Weekly trend is a grading input, not a hard exclusion. A weak trend
     # remains visible as C so the user can distinguish it from a strong setup.
@@ -369,7 +369,7 @@ def _weekly_summary(frame: pd.DataFrame) -> dict:
         (ma10_rising, "주봉 MA10 상승"),
         (ma20_rising, "주봉 MA20 상승"),
         (macd_bullish, "주봉 MACD 강세"),
-        (rsi_bullish, "RSI10 우위"),
+        (rsi_bullish, "RSI21 우위"),
     ):
         if condition:
             reasons.append(label)
@@ -389,9 +389,9 @@ def _weekly_summary(frame: pd.DataFrame) -> dict:
         "ma10_above_ma20": ma10_above_ma20,
         "ma10_rising": ma10_rising,
         "ma20_rising": ma20_rising,
-        "rsi10": rsi10,
+        "rsi21": rsi21,
         "rsi14": rsi14,
-        "rsi10_rising": bool(rsi10 > previous_value("RSI10")) if previous_value("RSI10") is not None else None,
+        "rsi21_rising": bool(rsi21 > previous_value("RSI21")) if previous_value("RSI21") is not None else None,
         "macd": macd,
         "macd_signal": macd_signal,
         "macd_bullish": macd_bullish,
