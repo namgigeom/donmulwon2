@@ -5,7 +5,7 @@ import pandas as pd
 
 
 def calculate_indicators(frame: pd.DataFrame) -> pd.DataFrame:
-    """Return a copy with RSI(10/14), MACD(5/10/9), MA10/20/60/120/240 and Bollinger Bands(10,2)."""
+    """Return a copy with RSI(21/14), MACD(5/26/9), MA10/20/60/120/240 and Bollinger Bands(10,2)."""
     if frame is None or frame.empty:
         return pd.DataFrame()
 
@@ -45,10 +45,10 @@ def calculate_indicators(frame: pd.DataFrame) -> pd.DataFrame:
         result = result.mask((avg_loss.eq(0)) & (avg_gain.gt(0)), 100)
         return result
 
-    df["RSI10"] = rsi(10)
+    df["RSI21"] = rsi(21)
     df["RSI14"] = rsi(14)
     ema_fast = close.ewm(span=5, adjust=False).mean()
-    ema_slow = close.ewm(span=10, adjust=False).mean()
+    ema_slow = close.ewm(span=26, adjust=False).mean()
     df["MACD"] = ema_fast - ema_slow
     df["MACD_SIGNAL"] = df["MACD"].ewm(span=9, adjust=False).mean()
     df["MACD_HIST"] = df["MACD"] - df["MACD_SIGNAL"]
@@ -111,13 +111,13 @@ def latest_signal(frame: pd.DataFrame) -> dict:
 
     df = calculate_indicators(frame)
     prev2, prev, cur = df.iloc[-3], df.iloc[-2], df.iloc[-1]
-    required = ["RSI10", "RSI14", "MACD", "MACD_SIGNAL", "MACD_HIST", "MA10", "종가"]
+    required = ["RSI21", "RSI14", "MACD", "MACD_SIGNAL", "MACD_HIST", "MA10", "종가"]
     if any(pd.isna(row.get(key)) for row in (prev2, prev, cur) for key in required):
         return {"ready": False, "reason": "지표 계산 기간이 충분하지 않습니다."}
 
     # Route A: both golden crosses occur on the latest completed session.
-    rsi_cross_today = prev["RSI10"] <= prev["RSI14"] and cur["RSI10"] > cur["RSI14"]
-    rsi_rising_today = cur["RSI10"] > prev["RSI10"] and cur["RSI14"] > prev["RSI14"]
+    rsi_cross_today = prev["RSI21"] <= prev["RSI14"] and cur["RSI21"] > cur["RSI14"]
+    rsi_rising_today = cur["RSI21"] > prev["RSI21"] and cur["RSI14"] > prev["RSI14"]
     macd_cross_today = prev["MACD"] <= prev["MACD_SIGNAL"] and cur["MACD"] > cur["MACD_SIGNAL"]
     macd_rising_today = cur["MACD"] > prev["MACD"] and cur["MACD_SIGNAL"] >= prev["MACD_SIGNAL"]
     today_cross = (
@@ -126,11 +126,11 @@ def latest_signal(frame: pd.DataFrame) -> dict:
     )
 
     # Route B: both crosses happened on the previous session and are confirmed today.
-    rsi_cross_previous = prev2["RSI10"] <= prev2["RSI14"] and prev["RSI10"] > prev["RSI14"]
+    rsi_cross_previous = prev2["RSI21"] <= prev2["RSI14"] and prev["RSI21"] > prev["RSI14"]
     macd_cross_previous = prev2["MACD"] <= prev2["MACD_SIGNAL"] and prev["MACD"] > prev["MACD_SIGNAL"]
     rsi_follow_through = (
-        cur["RSI10"] > cur["RSI14"]
-        and cur["RSI10"] > prev["RSI10"]
+        cur["RSI21"] > cur["RSI14"]
+        and cur["RSI21"] > prev["RSI21"]
         and cur["RSI14"] > prev["RSI14"]
     )
     macd_follow_through = (
@@ -170,7 +170,7 @@ def latest_signal(frame: pd.DataFrame) -> dict:
         "checks": checks,
         "matched": all(checks.values()),
         "timing": signal_timing,
-        "rsi10": float(cur["RSI10"]),
+        "rsi10": float(cur["RSI21"]),
         "rsi14": float(cur["RSI14"]),
         "macd": float(cur["MACD"]),
         "macd_signal": float(cur["MACD_SIGNAL"]),
