@@ -57,7 +57,7 @@ def generate_market_note(market_facts: dict) -> tuple[str, str]:
     api_key = os.getenv("OPENROUTER_API_KEY", "").strip()
     if not api_key:
         raise RuntimeError("OPENROUTER_API_KEY가 .env에 설정되지 않았습니다.")
-    model = os.getenv("OPENROUTER_MODEL", "google/gemini-2.5-flash").strip()
+    model = os.getenv("OPENROUTER_MODEL", "openrouter/free").strip()
     prompt = (
         "너는 돈물원의 수석 시장 애널리스트 '너구리'다. 월가 상위권에서 살아남은 공격적이고 "
         "호전적인 스윙 트레이더의 시각으로 시장을 해석한다. 자신감 있고 승부욕이 강하며, 기회가 보이면 "
@@ -74,26 +74,40 @@ def generate_market_note(market_facts: dict) -> tuple[str, str]:
         "출력은 조언 본문만 작성해라.\\n시장 데이터: "
         + json.dumps(market_facts, ensure_ascii=False)
     )
-    body = json.dumps({
-        "model": model,
-        "temperature": 0.65,
-        "max_tokens": 180,
-        "messages": [{"role": "user", "content": prompt}],
-    }).encode("utf-8")
-    request = Request(
-        "https://openrouter.ai/api/v1/chat/completions",
-        data=body,
-        headers={
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-            "HTTP-Referer": "https://github.com/namgigeom/donmulwon2",
-            "X-Title": "DONMULWON 2",
-        },
-        method="POST",
-    )
-    try:
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+        "HTTP-Referer": "https://github.com/namgigeom/donmulwon2",
+        "X-Title": "DONMULWON 2",
+    }
+
+    def _completion_request(model_id: str) -> dict:
+        body = json.dumps({
+            "model": model_id,
+            "temperature": 0.65,
+            "max_tokens": 180,
+            "messages": [{"role": "user", "content": prompt}],
+        }).encode("utf-8")
+        request = Request(
+            "https://openrouter.ai/api/v1/chat/completions",
+            data=body,
+            headers=headers,
+            method="POST",
+        )
         with urlopen(request, timeout=35) as response:
-            payload = json.loads(response.read().decode("utf-8"))
+            return json.loads(response.read().decode("utf-8"))
+
+    try:
+        try:
+            payload = _completion_request(model)
+        except HTTPError as exc:
+            detail = exc.read().decode("utf-8", errors="replace")[:500]
+            # Retry once through OpenRouter's dynamic free-model router when a model is retired.
+            if exc.code == 404 and model != "openrouter/free":
+                model = "openrouter/free"
+                payload = _completion_request(model)
+            else:
+                raise RuntimeError(f"OpenRouter HTTP {exc.code}: {detail}") from exc
     except HTTPError as exc:
         detail = exc.read().decode("utf-8", errors="replace")[:500]
         raise RuntimeError(f"OpenRouter HTTP {exc.code}: {detail}") from exc
