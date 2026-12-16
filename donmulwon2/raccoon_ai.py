@@ -85,8 +85,8 @@ def generate_market_note(market_facts: dict) -> tuple[str, str]:
         body = json.dumps({
             "model": model_id,
             "temperature": 0.65,
-            "max_tokens": 512,
-            "reasoning": {"effort": "low"},
+            "max_tokens": 1024,
+            "reasoning": {"effort": "low", "max_tokens": 128},
             "messages": [{"role": "user", "content": prompt}],
         }).encode("utf-8")
         request = Request(
